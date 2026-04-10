@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Personajes</title>
+
+    <style>
+      body {
+        font-family: Arial;
+        background: #222;
+        color: white;
+        margin: 0;
+      }
+
+      .container {
+        padding: 20px;
+      }
+
+      .search {
+        margin-bottom: 20px;
+      }
+
+      input {
+        padding: 8px;
+        font-size: 16px;
+      }
+
+      button {
+        padding: 8px;
+        background: #09f;
+        color: white;
+        border: none;
+        cursor: pointer;
+      }
+
+      .grid {
+        display: grid;
+        gap: 10px;
+      }
+
+      /* PC: 5 tarjetas */
+      @media (min-width: 768px) {
+        .grid {
+          grid-template-columns: repeat(5, 1fr);
+        }
+      }
+
+      /* Móvil: 3 tarjetas */
+      @media (max-width: 767px) {
+        .grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .card {
+        background: #333;
+        padding: 10px;
+        text-align: center;
+        cursor: pointer;
+        border-radius: 8px;
+      }
+
+      img {
+        width: 100%;
+        border-radius: 8px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h2>Personajes</h2>
+
+      <div class="search">
+        <input type="text" id="searchInput" placeholder="Buscar personaje" />
+        <button id="searchBtn">Buscar</button>
+      </div>
+
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <script>
+      const grid = document.getElementById("grid");
+
+      async function loadCharacters(name = "") {
+        const url = name
+          ? `https://rickandmortyapi.com/api/character/?name=${name}`
+          : `https://rickandmortyapi.com/api/character`;
+
+        const res = await fetch(url);
+        const data = await res.json();
+
+        grid.innerHTML = "";
+
+        data.results.forEach((char) => {
+          const card = document.createElement("div");
+          card.classList.add("card");
+
+          card.innerHTML = `
+        <img src="${char.image}">
+        <p>${char.name}</p>
+      `;
+
+          card.addEventListener("click", () => {
+            localStorage.setItem("character", JSON.stringify(char));
+            window.location.href = "detail.html";
+          });
+
+          grid.appendChild(card);
+        });
+      }
+
+      document.getElementById("searchBtn").addEventListener("click", () => {
+        const value = document.getElementById("searchInput").value;
+        loadCharacters(value);
+      });
+
+      loadCharacters();
+    </script>
+  </body>
+</html>
